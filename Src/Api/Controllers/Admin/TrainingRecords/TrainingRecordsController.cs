@@ -1,6 +1,10 @@
 using Api.Common.ControllerWrappers;
 using Application.Common.ApiWrapper;
+using Application.Common.Auths.Permissions;
+using Application.Common.Definitions.AclPermissions;
 using Application.Common.Responses;
+using Application.Modules.Subjects.Bases.Responses;
+using Application.Modules.Subjects.Queries.Search;
 using Application.Modules.Training.Commands;
 using Application.Modules.Training.Queries;
 using MediatR;
@@ -11,8 +15,14 @@ namespace Api.Controllers.Admin.TrainingRecords;
 
 public class TrainingRecordsController(IMediator mediator) : AdminBaseController
 {
+    [HttpGet("Subjects")]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
+    public async Task<ActionResult<SuccessResultResponse<PaginationResponse<SubjectDefaultResponse>>>> SubjectsAsync(
+        [FromQuery] SearchSubjectQuery request, CancellationToken cancellationToken)
+        => ResultResponse(await mediator.Send(request, cancellationToken), "Danh sách môn học trong bảng đào tạo.");
+
     [HttpGet("Export")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> ExportAsync(CancellationToken cancellationToken)
     {
@@ -23,7 +33,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpGet("Export/Expired")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> ExportExpiredAsync(
         [FromQuery] Guid? subjectId, CancellationToken cancellationToken)
@@ -35,7 +45,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpGet("Statistics")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<SuccessResultResponse<TrainingMatrixStatisticsResponse>>> StatisticsAsync(
         CancellationToken cancellationToken)
@@ -45,7 +55,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpPost("Import/Preview")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Import)]
     public async Task<ActionResult<SuccessResultResponse<ImportTrainingResult>>> PreviewImportAsync(
         [FromBody] ImportTrainingCommand request, CancellationToken cancellationToken)
     {
@@ -54,7 +64,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpPost("Import")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Import)]
     public async Task<ActionResult<SuccessResultResponse<ImportTrainingResult>>> ImportAsync(
         [FromBody] ImportTrainingCommand request, CancellationToken cancellationToken)
     {
@@ -63,7 +73,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpGet("Notifications")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<SuccessResultResponse<TrainingNotificationsPageResponse>>> NotificationsAsync(
         [FromQuery] int page = 1,
@@ -79,12 +89,12 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpPut("Notifications/{id:guid}/Read")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Update)]
     public async Task<IActionResult> MarkNotificationReadAsync(Guid id, CancellationToken cancellationToken)
         => await mediator.Send(new MarkTrainingNotificationReadCommand(id), cancellationToken) ? NoContent() : NotFound();
 
     [HttpPut("Notifications/ReadAll")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Update)]
     public async Task<IActionResult> MarkAllNotificationsReadAsync(CancellationToken cancellationToken)
     {
         await mediator.Send(new MarkAllTrainingNotificationsReadCommand(), cancellationToken);
@@ -92,7 +102,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpGet]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Search)]
     public async Task<ActionResult<SuccessResultResponse<PaginationResponse<TrainingEmployeeRowResponse>>>> SearchAsync(
         [FromQuery] SearchTrainingMatrixQuery request, CancellationToken cancellationToken)
     {
@@ -100,7 +110,7 @@ public class TrainingRecordsController(IMediator mediator) : AdminBaseController
     }
 
     [HttpPut("{staffMemberId:guid}/{subjectId:guid}")]
-    [Authorize]
+    [HasPermission(permissions: AclResource.TrainingRecord + AclAction.Update)]
     public async Task<ActionResult<SuccessResultResponse<object>>> SaveAsync(
         Guid staffMemberId, Guid subjectId, [FromBody] SaveTrainingRecordRequest request,
         CancellationToken cancellationToken)

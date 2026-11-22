@@ -1,5 +1,6 @@
 ﻿using Api.Common.ControllerWrappers;
 using Application.Common.ApiWrapper;
+using Application.Common.Auths.Permissions;
 using Application.Common.Definitions.Messages;
 using Application.Common.Responses;
 using Application.Modules.Categories.Bases.Responses;
@@ -10,10 +11,12 @@ using Application.Modules.Categories.Entities;
 using Application.Modules.Categories.Queries.Detail;
 using Application.Modules.Categories.Queries.Search;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers.Admin.Categories;
 
+[Authorize(Policy = LegacyModuleAccess.Policy)]
 public class CategoriesController(IMediator mediator) : AdminBaseController
 {
     [HttpGet("{id:guid}")]

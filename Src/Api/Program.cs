@@ -5,9 +5,9 @@ using Api.Common.Swagger;
 using Api.Configurations;
 using Api.Middlewares;
 using Api.TrainingNotifications;
-using Application.Modules.SystemAccounts;
 using Microsoft.AspNetCore.Authorization;
 using Application;
+using Application.Common.Auths.Permissions;
 using Application.Common.Helpers;
 using Application.Common.Seeders;
 using Infrastructure;
@@ -19,9 +19,11 @@ try
 
 	builder.Services.AddControllers();
 	builder.Services.AddAuthorization(options => options.AddPolicy(
-		SystemAccountAccess.Policy,
-		policy => policy.RequireAuthenticatedUser().AddRequirements(new ManageSystemAccountsRequirement())));
-	builder.Services.AddScoped<IAuthorizationHandler, SystemAccountAuthorization>();
+		LegacyModuleAccess.Policy,
+		policy => policy.RequireAuthenticatedUser().AddRequirements(new LegacyModuleRequirement())));
+	builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+	builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+	builder.Services.AddScoped<IAuthorizationHandler, LegacyModuleAuthorizationHandler>();
 	builder.Services.AddBrowserSession(builder.Environment);
 	builder.Services.AddLoginRateLimiting();
 	builder.Services.AddEndpointsApiExplorer();

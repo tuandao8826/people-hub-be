@@ -1,5 +1,7 @@
 using Api.Common.ControllerWrappers;
+using Application.Common.Auths.Permissions;
 using Application.Common.ApiWrapper;
+using Application.Common.Definitions.AclPermissions;
 using Application.Common.Definitions.Messages;
 using Application.Common.Responses;
 using Application.Modules.Staff.Bases.Requests;
@@ -23,6 +25,7 @@ namespace Api.Controllers.Admin.Staff;
 public class StaffController(IMediator mediator) : AdminBaseController
 {
     [HttpGet]
+    [HasPermission(permissions: AclResource.Staff + AclAction.Search)]
     public async Task<ActionResult<SuccessResultResponse<PaginationResponse<StaffResponse>>>> ListAsync(
         [FromQuery, Range(1, int.MaxValue / 100)] int page = 1,
         [FromQuery, Range(1, 100)] int pageSize = 20,
@@ -44,6 +47,7 @@ public class StaffController(IMediator mediator) : AdminBaseController
     }
 
     [HttpGet("{id:guid}")]
+    [HasPermission(permissions: AclResource.Staff + AclAction.Detail)]
     public async Task<ActionResult<SuccessResultResponse<StaffResponse>>> DetailAsync(Guid id, CancellationToken cancellationToken)
     {
         var member = await mediator.Send(new GetStaffDetailQuery(id), cancellationToken);
@@ -51,14 +55,17 @@ public class StaffController(IMediator mediator) : AdminBaseController
     }
 
     [HttpPost]
+    [HasPermission(permissions: AclResource.Staff + AclAction.Create)]
     public Task<ActionResult<SuccessResultResponse<StaffResponse>>> CreateAsync([FromBody] CreateStaffCommand request, CancellationToken cancellationToken)
         => SaveAsync(request, Message<StaffMember>.Create(), cancellationToken);
 
     [HttpPut("{id:guid}")]
+    [HasPermission(permissions: AclResource.Staff + AclAction.Update)]
     public Task<ActionResult<SuccessResultResponse<StaffResponse>>> UpdateAsync(Guid id, [FromBody] StaffRequest request, CancellationToken cancellationToken)
         => SaveAsync(new UpdateStaffCommand(id, request), Message<StaffMember>.Update(), cancellationToken);
 
     [HttpDelete("{id:guid}")]
+    [HasPermission(permissions: AclResource.Staff + AclAction.Delete)]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         if (!await mediator.Send(new DeleteStaffCommand(id), cancellationToken))

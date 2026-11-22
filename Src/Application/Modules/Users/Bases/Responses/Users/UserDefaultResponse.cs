@@ -1,18 +1,26 @@
 ﻿using Application.Modules.Roles.Bases.Responses.Roles;
 using Application.Modules.Users.Entities;
-using Application.Modules.SystemAccounts;
+using Application.Common.Definitions.AclPermissions;
 using AutoMapper;
 
 namespace Application.Modules.Users.Bases.Responses.Users;
 
 public class UserDefaultResponse : UserBaseResponse
 {
+    public Guid? RoleId { get; set; }
+
     public RoleBaseResponse? Role { get; set; }
 
-    public bool CanManageSystemAccounts => Status == Core.Common.Enums.OperationStatus.Active
-        && (Id == SystemAccountAccess.RootAdminId || Role?.Id == SystemAccountAccess.AdministratorRoleId);
+    public IReadOnlyList<string> PermissionCodes { get; set; } = [];
 
-    public bool CanDeleteSystemAccounts => CanManageSystemAccounts;
+    public bool CanManageSystemAccounts => Status == Core.Common.Enums.OperationStatus.Active
+        && PermissionCodes.Contains(AclResource.User + AclAction.Search);
+
+    public bool CanManageRoles => Status == Core.Common.Enums.OperationStatus.Active
+        && PermissionCodes.Contains(AclResource.Role + AclAction.Search);
+
+    public bool CanDeleteSystemAccounts => Status == Core.Common.Enums.OperationStatus.Active
+        && PermissionCodes.Contains(AclResource.User + AclAction.Delete);
 }
 
 public class UserMapping : Profile

@@ -1,5 +1,7 @@
 using Api.Common.ControllerWrappers;
 using Application.Common.ApiWrapper;
+using Application.Common.Auths.Permissions;
+using Application.Common.Definitions.AclPermissions;
 using Application.Modules.FlightSchedules.Commands;
 using Application.Modules.FlightSchedules.Contracts;
 using Application.Modules.FlightSchedules.Queries;
@@ -12,27 +14,37 @@ namespace Api.Controllers.Admin.FlightSchedules;
 public class FlightSchedulesController(IMediator mediator) : AdminBaseController
 {
     [HttpGet("Statistics"), Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Search)]
     public async Task<ActionResult<SuccessResultResponse<FlightStatisticsResponse>>> Statistics(
         [FromQuery] DateOnly? dateFrom, [FromQuery] DateOnly? dateTo, CancellationToken ct) =>
         ResultResponse(await mediator.Send(new GetFlightStatisticsQuery(dateFrom, dateTo), ct), "Thống kê lịch bay theo ngày.");
 
     [HttpGet, Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Search)]
     public async Task<ActionResult<SuccessResultResponse<Application.Common.Responses.PaginationResponse<FlightScheduleListItemResponse>>>> Search([FromQuery] SearchFlightSchedulesQuery query, CancellationToken ct) => ResultResponse(await mediator.Send(query, ct), "Tìm kiếm lịch bay thành công.");
     [HttpGet("{id:guid}"), Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Detail)]
     public async Task<ActionResult<SuccessResultResponse<FlightScheduleResponse>>> Detail(Guid id, CancellationToken ct)
     {
         var result = await mediator.Send(new GetFlightScheduleDetailQuery(id), ct);
         return result is null ? NotFound() : ResultResponse(result, "Chi tiết lịch bay.");
     }
     [HttpPost, Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Create)]
     public async Task<ActionResult<SuccessResultResponse<Guid>>> Create([FromBody] FlightScheduleRequest request, CancellationToken ct) => ResultResponse(await mediator.Send(new SaveFlightScheduleCommand(null, request), ct), "Đã tạo lịch bay.");
     [HttpPut("{id:guid}"), Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Update)]
     public async Task<ActionResult<SuccessResultResponse<Guid>>> Update(Guid id, [FromBody] FlightScheduleRequest request, CancellationToken ct) => ResultResponse(await mediator.Send(new SaveFlightScheduleCommand(id, request), ct), "Đã cập nhật lịch bay.");
     [HttpDelete("{id:guid}"), Authorize]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Delete)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => await mediator.Send(new DeleteFlightScheduleCommand(id), ct) ? NoContent() : NotFound();
     [HttpPost("Import/Preview"), Authorize, RequestSizeLimit(20_000_000)]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Create)]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Update)]
     public async Task<ActionResult<SuccessResultResponse<Application.Modules.FlightSchedules.Contracts.FlightImportSummary>>> Preview([FromForm] IFormFile file, CancellationToken ct) => await Import(file, true, ct);
     [HttpPost("Import"), Authorize, RequestSizeLimit(20_000_000)]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Create)]
+    [HasPermission(permissions: AclResource.FlightSchedule + AclAction.Update)]
     public async Task<ActionResult<SuccessResultResponse<Application.Modules.FlightSchedules.Contracts.FlightImportSummary>>> Import([FromForm] IFormFile file, CancellationToken ct) => await Import(file, false, ct);
     private async Task<ActionResult<SuccessResultResponse<Application.Modules.FlightSchedules.Contracts.FlightImportSummary>>> Import(IFormFile file, bool preview, CancellationToken ct)
     {
